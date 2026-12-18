@@ -1,0 +1,35 @@
+services:
+  voltyatra:
+    build: .
+    container_name: voltyatra-phase2
+    ports:
+      - "${PORT:-4000}:4000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - DB_PATH=/app/data/voltyatra.db
+      - UPLOAD_DIR=/app/data/uploads
+    volumes:
+      - voltyatra_data:/app/data
+    restart: unless-stopped
+
+  # Optional PostGIS profile: run with `docker compose --profile postgres up`
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: voltyatra-postgis
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_DB: voltyatra
+      POSTGRES_USER: voltyatra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voltyatra_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+volumes:
+  voltyatra_data:
+  pg_data:
